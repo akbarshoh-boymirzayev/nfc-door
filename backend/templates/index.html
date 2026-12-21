@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NFC Door Dashboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#0B0B0B;--panel:#141414;--line:#262626;--ink:#ECECEC;--muted:#9AA6AC;--blue:#00638E;--sky:#8CB9CC;--skyink:#0A1A22;--ok:#E8B931;--bad:#E5484D}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(55% 60% at 80% 0%,rgba(0,99,142,.28),rgba(11,11,11,0)),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.55 Inter,Arial,sans-serif;min-height:100vh}
+h1,h2{font-family:Poppins,Arial,sans-serif;font-weight:500;margin:0}
+.mono{font-family:'JetBrains Mono','Courier New',monospace}
+button,input{font:inherit}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px max(4vw,16px);border-bottom:1px solid var(--line);background:rgba(11,11,11,.7)}
+.brand{font-family:Poppins,sans-serif;font-weight:600;letter-spacing:2px;font-size:18px}
+.brand small{display:block;font-family:Inter,sans-serif;font-weight:400;letter-spacing:0;font-size:13px;color:var(--muted)}
+.pills{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font-size:14px;background:#1d1d1d;border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.dot{width:9px;height:9px;border-radius:50%;background:#555}
+.dot.on{background:#3DD68C}.dot.off{background:var(--bad)}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px);display:grid;gap:24px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:28px}
+.lock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+.ring{width:min(220px,60vw);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;border:10px solid var(--sky);color:var(--sky);transition:border-color .3s,color .3s}
+.ring svg{width:42%;height:auto}
+.ring.open{border-color:var(--ok);color:var(--ok)}
+.ring.off{border-color:#3a3a3a;color:#3a3a3a}
+.state{font-size:clamp(28px,4vw,40px);line-height:1.05}
+.sub{color:var(--muted);font-size:15px;margin:6px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%}
+.stat{background:#1b1b1b;border-radius:16px;padding:14px}
+.stat b{display:block;font-family:Poppins,sans-serif;font-size:28px;font-weight:500}
+.stat span{font-size:13px;color:var(--muted)}
+.ctrl{display:flex;flex-direction:column;gap:20px}
+.ctrl h2,.sec h2{font-size:22px}
+.btn{min-height:48px;padding:0 22px;border-radius:999px;border:0;cursor:pointer;font-weight:600}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.primary{background:var(--blue);color:#fff;width:100%;font-size:18px;min-height:60px}
+.btn.sky{background:var(--sky);color:var(--skyink)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid #3a3a3a}
+.btn.mini{min-height:36px;padding:0 14px;font-size:13px}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.field{display:flex;gap:10px;flex-wrap:wrap}
+.field input{flex:1 1 160px;min-height:48px;padding:0 16px;border-radius:999px;border:1px solid #3a3a3a;background:#0f0f0f;color:var(--ink);font-size:16px}
+#uidIn{font-family:'JetBrains Mono',monospace;text-transform:uppercase}
+.hint{font-size:14px;color:var(--muted);margin:0}
+.toast{min-height:22px;font-size:14px;color:var(--sky);margin:0}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:500;color:var(--muted);font-size:13px;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid #1e1e1e;vertical-align:middle}
+td.t{white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+.tag{display:inline-block;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.tag.ok{background:rgba(232,185,49,.15);color:var(--ok)}
+.tag.bad{background:rgba(229,72,77,.15);color:#FF8A8E}
+.empty{color:var(--muted);text-align:center;padding:30px 12px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){td,th{padding:10px 6px}.hide-s{display:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">BAYTCHAIN<small>NFC Door Lock · IoT Final Project</small></div>
+  <div class="pills">
+    <span class="pill"><span class="dot" id="mqttDot"></span><span id="mqttTxt">Backend → MQTT</span></span>
+    <span class="pill"><span class="dot" id="devDot"></span><span id="devTxt">Qurilma: noma’lum</span></span>
+    <a class="pill" href="/logout">{{ user }} · Chiqish</a>
+  </div>
+</header>
+
+<main class="wrap">
+<section class="hero">
+  <div class="card lock">
+    <div class="ring off" id="ring">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="21" width="30" height="22" rx="5" fill="currentColor"/><path id="shackle" d="M15 21v-6a9 9 0 0 1 18 0v6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+    </div>
+    <div>
+      <h1 class="state" id="stateTxt">Ma’lumot kutilmoqda</h1>
+      <p class="sub" id="stateSub">Backend’dan holat olinmoqda</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sAll">0</b><span>Skanerlash</span></div>
+      <div class="stat"><b id="sOk" style="color:var(--ok)">0</b><span>Ruxsat</span></div>
+      <div class="stat"><b id="sBad" style="color:var(--bad)">0</b><span>Rad etildi</span></div>
+    </div>
+  </div>
+
+  <div class="card ctrl">
+    <div>
+      <h2>Masofadan boshqarish</h2>
+      <p class="hint">Buyruqlar backend orqali yuboriladi — brauzer broker’ni ko‘rmaydi.</p>
+    </div>
+    <button class="btn primary" id="openBtn">Eshikni ochish</button>
+    <div>
+      <h2 style="margin-bottom:10px">Karta qo‘shish</h2>
+      <div class="field">
+        <input id="uidIn" placeholder="UID, masalan 3597BEE0" maxlength="20" autocomplete="off" spellcheck="false">
+        <input id="nameIn" placeholder="Egasi (ixtiyoriy)" maxlength="40" autocomplete="off">
+        <button class="btn sky" id="addBtn">Qo‘shish</button>
+      </div>
+    </div>
+    <p class="toast" id="toast" role="status"></p>
+  </div>
+</section>
+
+<section class="grid2">
+  <div class="card sec">
+    <div class="head">
+      <h2>Kirish logi</h2>
+      <button class="btn ghost mini" id="clearBtn">Logni tozalash</button>
+    </div>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Vaqt</th><th>UID</th><th>Natija</th><th class="hide-s">Amal</th></tr></thead>
+      <tbody id="log"></tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="card sec">
+    <div class="head"><h2>Ruxsat berilgan kartalar</h2></div>
+    <table>
+      <thead><tr><th>UID</th><th>Egasi</th><th></th></tr></thead>
+      <tbody id="uids"></tbody>
+    </table>
+    <p class="hint" style="margin-top:12px">Ro‘yxat backend’dagi SQLite bazasida saqlanadi.</p>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function toast(msg){ $('toast').textContent = msg; clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').textContent = '', 4000); }
+
+async function api(method, url, body){
+  const res = await fetch(url, {
+    method,
+    headers: body ? {'Content-Type': 'application/json'} : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (res.status === 401) { location.href = '/login'; return null; }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Xato');
+  return data;
+}
+
+function showDevice(d){
+  $('mqttDot').className = 'dot ' + (d.mqtt ? 'on' : 'off');
+  $('mqttTxt').textContent = 'Backend → MQTT: ' + (d.mqtt ? 'ulangan' : 'uzilgan');
+  const online = d.online === 'online';
+  $('devDot').className = 'dot ' + (online ? 'on' : 'off');
+  $('devTxt').textContent = 'Qurilma: ' + (online ? 'onlayn' : 'oflayn');
+
+  if (!online) {
+    $('ring').className = 'ring off';
+    $('stateTxt').textContent = 'Qurilma oflayn';
+    $('stateSub').textContent = 'ESP32 broker’ga ulanmagan';
+    return;
+  }
+  const open = d.status === 'open';
+  $('ring').className = 'ring' + (open ? ' open' : '');
+  $('shackle').setAttribute('d', open ? 'M15 21v-6a9 9 0 0 1 17-4' : 'M15 21v-6a9 9 0 0 1 18 0v6');
+  $('stateTxt').textContent = open ? 'Eshik ochiq' : 'Eshik yopiq';
+  $('stateSub').textContent = open ? 'Servo 90° — 5 soniyadan keyin yopiladi' : 'Servo 0° — qulf yopiq';
+}
+
+function showLogs(logs, uids){
+  const known = new Set(uids.map(u => u.uid));
+  if (!logs.length) { $('log').innerHTML = '<tr><td colspan="4" class="empty">Hali skanerlash yo‘q</td></tr>'; return; }
+  $('log').innerHTML = logs.map(l => {
+    const ok = l.result === 'granted';
+    const time = String(l.time).slice(11);
+    const act = (!ok && l.uid !== 'REMOTE' && !known.has(l.uid))
+      ? `<button class="btn sky mini" data-add="${esc(l.uid)}">Ruxsat berish</button>` : '';
+    return `<tr><td class="t">${esc(time)}</td><td class="mono">${esc(l.uid)}</td><td><span class="tag ${ok?'ok':'bad'}">${ok?'Ruxsat':'Rad etildi'}</span></td><td class="hide-s">${act}</td></tr>`;
+  }).join('');
+}
+
+function showUids(uids){
+  if (!uids.length) { $('uids').innerHTML = '<tr><td colspan="3" class="empty">Hali karta yo‘q</td></tr>'; return; }
+  $('uids').innerHTML = uids.map(u =>
+    `<tr><td class="mono">${esc(u.uid)}</td><td>${esc(u.name || '—')}</td><td style="text-align:right"><button class="btn ghost mini" data-del="${esc(u.uid)}">O‘chirish</button></td></tr>`
+  ).join('');
+}
+
+async function refresh(){
+  try {
+    const s = await api('GET', '/api/state');
+    if (!s) return;
+    showDevice(s.device);
+    $('sAll').textContent = s.stats.total;
+    $('sOk').textContent = s.stats.granted;
+    $('sBad').textContent = s.stats.denied;
+    showLogs(s.logs, s.uids);
+    showUids(s.uids);
+  } catch (e) {
+    $('mqttDot').className = 'dot off';
+    $('mqttTxt').textContent = 'Backend javob bermayapti';
+  }
+}
+
+async function addUid(uid, name){
+  uid = uid.replace(/\s+/g, '').toUpperCase();
+  if (!uid) return toast('UID kiriting');
+  try { await api('POST', '/api/uids', {uid, name}); toast(uid + ' qo‘shildi'); refresh(); }
+  catch (e) { toast(e.message); }
+}
+
+$('openBtn').addEventListener('click', async () => {
+  try { await api('POST', '/api/open'); toast('Eshikni ochish buyrug‘i yuborildi'); refresh(); }
+  catch (e) { toast(e.message); }
+});
+$('addBtn').addEventListener('click', () => { addUid($('uidIn').value, $('nameIn').value); $('uidIn').value = ''; $('nameIn').value = ''; });
+$('uidIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('addBtn').click(); });
+$('log').addEventListener('click', e => { const u = e.target.dataset.add; if (u) addUid(u, ''); });
+$('uids').addEventListener('click', async e => {
+  const u = e.target.dataset.del; if (!u) return;
+  try { await api('DELETE', '/api/uids/' + encodeURIComponent(u)); toast(u + ' o‘chirildi'); refresh(); }
+  catch (err) { toast(err.message); }
+});
+$('clearBtn').addEventListener('click', async () => {
+  try { await api('DELETE', '/api/logs'); refresh(); } catch (e) { toast(e.message); }
+});
+
+refresh();
+setInterval(refresh, 2000);
+}
+</script>
+</body>
+</html>

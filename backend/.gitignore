@@ -1,0 +1,4 @@
+.env
+door.db
+venv/
+__pycache__/

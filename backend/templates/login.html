@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kirish · NFC Door</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Inter:wght@400;600&display=swap">
+<style>
+:root{--bg:#0B0B0B;--panel:#141414;--line:#262626;--ink:#ECECEC;--muted:#9AA6AC;--blue:#00638E;--sky:#8CB9CC;--bad:#E5484D}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:radial-gradient(55% 60% at 80% 0%,rgba(0,99,142,.28),rgba(11,11,11,0)),var(--bg);color:var(--ink);font:16px/1.5 Inter,Arial,sans-serif}
+.box{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:36px}
+.brand{font-family:Poppins,sans-serif;font-weight:600;letter-spacing:2px;font-size:18px}
+.brand small{display:block;font-family:Inter,sans-serif;letter-spacing:0;font-weight:400;font-size:13px;color:var(--muted)}
+h1{font-family:Poppins,sans-serif;font-weight:500;font-size:28px;margin:28px 0 20px}
+label{display:block;font-size:14px;color:var(--muted);margin:14px 0 6px}
+input{width:100%;min-height:48px;padding:0 16px;border-radius:999px;border:1px solid #3a3a3a;background:#0f0f0f;color:var(--ink);font:inherit}
+input:focus-visible,button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button{width:100%;min-height:52px;margin-top:24px;border:0;border-radius:999px;background:var(--blue);color:#fff;font:600 17px Inter,sans-serif;cursor:pointer}
+.err{margin-top:16px;color:#FF8A8E;font-size:14px;min-height:20px}
+</style>
+</head>
+<body>
+<form class="box" method="post">
+  <div class="brand">BAYTCHAIN<small>NFC Door Lock · Admin</small></div>
+  <h1>Tizimga kirish</h1>
+  <label for="u">Login</label>
+  <input id="u" name="username" autocomplete="username" required autofocus>
+  <label for="p">Parol</label>
+  <input id="p" name="password" type="password" autocomplete="current-password" required>
+  <button type="submit">Kirish</button>
+  <p class="err">{{ error }}</p>
+</form>
+</body>
+</html>
